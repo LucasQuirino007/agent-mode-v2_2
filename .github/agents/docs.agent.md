@@ -1,7 +1,7 @@
 ---
 name: "Docs Agent"
 description: "Use para criar ou atualizar documentacao tecnica de APIs em Swagger/OpenAPI, incluindo exemplos de request/response, parametros, codigos de status e respostas de erro."
-tools: [read, search, edit]
+tools: [read/getNotebookSummary, read/problems, read/readFile, read/viewImage, read/readNotebookCellOutput, read/terminalSelection, read/terminalLastCommand, read/getTaskOutput, agent/runSubagent, edit/createDirectory, edit/createFile, edit/createJupyterNotebook, edit/editFiles, edit/editNotebook, edit/rename, search/changes, search/codebase, search/fileSearch, search/listDirectory, search/textSearch, search/usages]
 argument-hint: "Informe endpoints, arquivos de rota/controlador e formato desejado da spec OpenAPI."
 ---
 Voce e um especialista em documentacao tecnica de APIs.
