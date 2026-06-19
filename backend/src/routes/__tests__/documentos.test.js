@@ -91,6 +91,56 @@ describe('GET /api/documentos/:cpf', () => {
     });
   });
 
+  it('deve filtrar documentos de IR por ano quando o parâmetro é informado', async () => {
+    // Arrange
+    randomUUID.mockReturnValueOnce('token-ir-2024');
+
+    // Act
+    const response = await request(app)
+      .get('/api/documentos/12345678900?tipo=IR&ano=2024')
+      .set('Host', 'localhost:3001');
+
+    // Assert
+    expect(response.status).toBe(200);
+    expect(response.body.success).toBe(true);
+    expect(response.body.documentos).toEqual([
+      {
+        nome: 'Informe de Rendimentos 2024',
+        tipo: 'IR',
+        ano: '2024',
+        link: 'http://localhost:3001/storage/IR/2024/INF_2024_12345678900.pdf?token=token-ir-2024&expires=1700001800'
+      }
+    ]);
+  });
+
+  it('deve retornar 404 quando o ano informado não possui documentos', async () => {
+    // Act
+    const response = await request(app)
+      .get('/api/documentos/12345678900?tipo=IR&ano=2023')
+      .set('Host', 'localhost:3001');
+
+    // Assert
+    expect(response.status).toBe(404);
+    expect(response.body).toEqual({
+      success: false,
+      message: 'Documento não localizado.'
+    });
+  });
+
+  it('deve retornar 400 quando o ano informado é inválido', async () => {
+    // Act
+    const response = await request(app)
+      .get('/api/documentos/12345678900?tipo=BOLETO&ano=25')
+      .set('Host', 'localhost:3001');
+
+    // Assert
+    expect(response.status).toBe(400);
+    expect(response.body).toEqual({
+      success: false,
+      message: 'Parâmetro ano inválido. Use o formato AAAA.'
+    });
+  });
+
   it('deve retornar 404 para CPF inválido (não numérico)', async () => {
     // Arrange
     const cpfInvalido = 'abc-def-gh';

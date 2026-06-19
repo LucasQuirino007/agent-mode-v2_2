@@ -40,9 +40,15 @@ export async function validarColaborador(data) {
   });
 }
 
-export async function buscarDocumentos(cpf, tipo) {
+export async function buscarDocumentos(cpf, tipo, ano) {
   const cpfCodificado = encodeURIComponent(cpf);
-  const tipoCodificado = encodeURIComponent(tipo);
+  const params = new URLSearchParams({
+    tipo: tipo
+  });
 
-  return request(`/api/documentos/${cpfCodificado}?tipo=${tipoCodificado}`);
+  if (ano) {
+    params.set('ano', ano);
+  }
+
+  return request(`/api/documentos/${cpfCodificado}?${params.toString()}`);
 }

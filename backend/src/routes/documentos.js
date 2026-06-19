@@ -19,6 +19,7 @@ function criarLinkTemporario(req, caminhoArquivo) {
 router.get('/documentos/:cpf', (req, res) => {
   const cpfParam = normalizarCpf(req.params.cpf);
   const tipo = String(req.query.tipo || '').toUpperCase();
+  const ano = String(req.query.ano || '').trim();
 
   const colaborador = colaboradores.find(
     (item) => normalizarCpf(item.cpf) === cpfParam
@@ -35,6 +36,13 @@ router.get('/documentos/:cpf', (req, res) => {
     return res.status(400).json({
       success: false,
       message: 'Parâmetro tipo inválido. Use IR ou BOLETO.'
+    });
+  }
+
+  if (ano && !/^\d{4}$/.test(ano)) {
+    return res.status(400).json({
+      success: false,
+      message: 'Parâmetro ano inválido. Use o formato AAAA.'
     });
   }
 
@@ -67,7 +75,11 @@ router.get('/documentos/:cpf', (req, res) => {
     });
   }
 
-  if (!documentos.length) {
+  const documentosFiltrados = ano
+    ? documentos.filter((documento) => documento.ano === ano)
+    : documentos;
+
+  if (!documentosFiltrados.length) {
     return res.status(404).json({
       success: false,
       message: 'Documento não localizado.'
@@ -76,8 +88,10 @@ router.get('/documentos/:cpf', (req, res) => {
 
   return res.status(200).json({
     success: true,
-    documentos
+    documentos: documentosFiltrados
   });
 });
 
 module.exports = router;
+
+

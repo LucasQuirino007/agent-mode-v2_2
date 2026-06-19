@@ -25,7 +25,11 @@ function Home() {
         dataAdmissao: payload.dataAdmissao
       });
 
-      const resultado = await buscarDocumentos(validacao.colaborador.cpf, payload.tipo);
+      const resultado = await buscarDocumentos(
+        validacao.colaborador.cpf,
+        payload.tipo,
+        payload.ano
+      );
       setDocumentos(resultado.documentos || []);
       setStatusKind('success');
       setStatusMessage('Validação concluída. Documentos carregados com sucesso.');

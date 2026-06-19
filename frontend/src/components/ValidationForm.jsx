@@ -34,7 +34,8 @@ const initialState = {
   matricula: '',
   cpf: '',
   dataNascimento: '',
-  dataAdmissao: ''
+  dataAdmissao: '',
+  ano: ''
 };
 
 function ValidationForm({ selectedType, isSubmitting, onSubmit }) {
@@ -46,7 +47,8 @@ function ValidationForm({ selectedType, isSubmitting, onSubmit }) {
       form.matricula.trim() &&
       form.cpf.trim().length === 14 &&
       /^\d{2}\/\d{2}\/\d{4}$/.test(form.dataNascimento) &&
-      /^\d{2}\/\d{2}\/\d{4}$/.test(form.dataAdmissao)
+      /^\d{2}\/\d{2}\/\d{4}$/.test(form.dataAdmissao) &&
+      (!form.ano.trim() || /^\d{4}$/.test(form.ano.trim()))
     );
   }, [form, selectedType]);
 
@@ -68,6 +70,11 @@ function ValidationForm({ selectedType, isSubmitting, onSubmit }) {
       return;
     }
 
+    if (name === 'ano') {
+      setForm((prev) => ({ ...prev, ano: value.replace(/\D/g, '').slice(0, 4) }));
+      return;
+    }
+
     setForm((prev) => ({ ...prev, [name]: value }));
   }
 
@@ -83,7 +90,8 @@ function ValidationForm({ selectedType, isSubmitting, onSubmit }) {
       matricula: form.matricula,
       cpf: form.cpf,
       dataNascimento: toApiDate(form.dataNascimento),
-      dataAdmissao: toApiDate(form.dataAdmissao)
+      dataAdmissao: toApiDate(form.dataAdmissao),
+      ano: form.ano.trim()
     });
   }
 
@@ -146,6 +154,21 @@ function ValidationForm({ selectedType, isSubmitting, onSubmit }) {
               className="rounded-md border border-slate-300 px-3 py-2 outline-none transition focus:border-brand-600 focus:ring-2 focus:ring-brand-100"
               placeholder="DD/MM/AAAA"
             />
+          </label>
+
+          <label className="grid gap-1 text-sm font-medium text-slate-700">
+            Ano do documento <span className="font-normal text-slate-500">(opcional)</span>
+            <input
+              name="ano"
+              value={form.ano}
+              onChange={handleChange}
+              inputMode="numeric"
+              className="rounded-md border border-slate-300 px-3 py-2 outline-none transition focus:border-brand-600 focus:ring-2 focus:ring-brand-100"
+              placeholder="AAAA"
+            />
+            <span className="text-xs font-normal text-slate-500">
+              Se informado, filtre {selectedType === 'BOLETO' ? 'os boletos' : 'os informes'} por ano.
+            </span>
           </label>
         </div>
 
